@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IoT Rooftop Material Dashboard - Sameer Ahmed</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --card: #111827;
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.1);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #f97373;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #020617;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-text p {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+
+    nav a {
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    nav a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .hero {
+      margin-top: 0.75rem;
+      margin-bottom: 1.75rem;
+      padding: 1.25rem 1.25rem 1.5rem;
+      border-radius: 1.25rem;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top left, #111827 0, #020617 55%);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+      display: grid;
+      grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.6fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 800px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .hero-main h2 {
+      font-size: 1.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-main p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+    }
+
+    .hero-main .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .hero-main .meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .hero-side {
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background: linear-gradient(150deg, rgba(15, 23, 42, 0.95), rgba(3, 7, 18, 0.9));
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .kpi {
+      padding: 0.5rem;
+      border-radius: 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+
+    .kpi-pill {
+      font-size: 0.65rem;
+      margin-top: 0.15rem;
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .kpi-pill.cool {
+      background: rgba(74, 222, 128, 0.1);
+      color: var(--success);
+    }
+
+    .kpi-pill.hot {
+      background: rgba(248, 113, 113, 0.1);
+      color: var(--danger);
+    }
+
+    .downloads {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      font-size: 0.75rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn.secondary {
+      border-color: var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--muted);
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      color: #020617;
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+    }
+
+    .btn.secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: none;
+      background: rgba(15, 23, 42, 1);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.4fr);
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      border-radius: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.9rem 1rem;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .section-header small {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      font-size: 0.6rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .live-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .material-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 500px) {
+      .material-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .material-card {
+      border-radius: 0.75rem;
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top left, #111827 0, #020617 70%);
+    }
+
+    .material-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .material-badge {
+      font-size: 0.6rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .material-metric {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .material-temp {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    .material-temp.cool {
+      color: var(--success);
+    }
+
+    .material-temp.hot {
+      color: var(--danger);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      margin-top: 0.4rem;
+    }
+
+    th, td {
+      padding: 0.35rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .footer {
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* About / Author section */
+    .about-section {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr);
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    @media (max-width: 800px) {
+      .about-section {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .about-section h3 {
+      margin-bottom: 0.4rem;
+    }
+
+    .about-section p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .about-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .taglist span {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      margin-right: 0.25rem;
+      margin-bottom: 0.2rem;
+      display: inline-block;
+    }
+
+    /* Login panel */
+    .login-panel {
+      margin-top: 0.75rem;
+      padding: 0.7rem;
+      border-radius: 0.75rem;
+      border: 1px dashed var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      font-size: 0.78rem;
+    }
+
+    .login-panel label {
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .login-panel input {
+      width: 100%;
+      padding: 0.3rem 0.5rem;
+      border-radius: 0.4rem;
+      border: 1px solid var(--border);
+      background: #020617;
+      color: var(--text);
+      font-size: 0.78rem;
+    }
+
+    .login-panel button {
+      margin-top: 0.4rem;
+      font-size: 0.75rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .login-status {
+      margin-top: 0.3rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .login-status.admin {
+      color: var(--success);
+    }
+
+    .admin-only {
+      display: none;
+      margin-top: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="logo-circle">IoT</div>
+        <div class="brand-text">
+          <h1>Rooftop Material IoT Dashboard</h1>
+          <p>Thermal performance comparison • ESP32 + DS18B20 • By Sameer Ahmed</p>
+        </div>
+      </div>
+      <nav>
+        <a href="#overview">Overview</a>
+        <a href="#live">Live Data</a>
+        <a href="#compare">Comparison</a>
+        <a href="#about">About / Author</a>
+        <a href="#downloads">Downloads</a>
+      </nav>
+    </header>
+
+    <section class="hero" id="overview">
+      <div class="hero-main">
+        <div class="tag">
+          <span>●</span> IoT-based Thermal Monitoring
+        </div>
+        <h2>Performance Comparison of Rooftop Materials</h2>
+        <p>
+          This dashboard (currently using simulated data) showcases how different rooftop materials respond to
+          solar heating, using an ESP32-based sensor network designed for the project
+          "Performance Comparison of Rooftop Materials Using IoT-Based Temperature Monitoring".
+        </p>
+        <p class="meta">
+          University: KR Mangalam University • Department: SOET • Location: Gurugram, Haryana • Duration: 45 days
+        </p>
+      </div>
+
+      <aside class="hero-side">
+        <div>
+          <p style="font-size:0.75rem; color:var(--muted); margin-bottom:0.35rem;">
+            Current status (simulated snapshot from IoT node)
+          </p>
+          <div class="hero-kpis">
+            <div class="kpi">
+              <div class="kpi-label">Coolest Material</div>
+              <div class="kpi-value" id="coolestName">Green Roof</div>
+              <div class="kpi-pill cool" id="coolestTemp">30.2°C</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Hottest Material</div>
+              <div class="kpi-value" id="hottestName">Metal Sheet</div>
+              <div class="kpi-pill hot" id="hottestTemp">63.1°C</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Ambient Temperature</div>
+              <div class="kpi-value" id="ambientTemp">34.5°C</div>
+              <div class="kpi-pill">Humidity: <span id="ambientHum">58%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="downloads" class="downloads">
+          <!-- TODO: replace # with your actual file URLs (Google Drive, OneDrive, etc.) -->
+          <a href="#" class="btn">Download Research Paper (PDF)</a>
+          <a href="#" class="btn secondary">Download Presentation (PPT)</a>
+        </div>
+      </aside>
+    </section>
+
+    <main>
+      <!-- LEFT COLUMN: LIVE DATA / CHART -->
+      <section class="card" id="live">
+        <div class="section-header">
+          <h3>Live IoT Data (via ThingSpeak / API)</h3>
+          <span class="pill" id="liveStatus">Mode: Simulated</span>
+        </div>
+        <p class="live-meta">
+          This chart is currently using sample data. To switch to live data from ThingSpeak,
+          configure your channel details in the <code>THING_SPEAK_*</code> constants inside JS.
+        </p>
+        <canvas id="tempChart" height="150"></canvas>
+      </section>
+
+      <!-- RIGHT COLUMN: COMPARISON + SNAPSHOT -->
+      <aside class="card" id="compare">
+        <div class="section-header">
+          <h3>Material Comparison Snapshot</h3>
+          <small>Based on 45-day average peak temperature (simulated)</small>
+        </div>
+
+        <div class="material-grid" id="materialGrid">
+          <!-- populated via JS -->
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Avg Peak (°C)</th>
+              <th>Rank</th>
+            </tr>
+          </thead>
+          <tbody id="materialTableBody">
+            <!-- populated via JS -->
+          </tbody>
+        </table>
+      </aside>
+    </main>
+
+    <!-- ABOUT / AUTHOR SECTION -->
+    <section class="card" id="about">
+      <div class="about-section">
+        <div>
+          <h3>About This Project</h3>
+          <p>
+            This project compares the thermal performance of rooftop materials using IoT-based sensing.
+            An ESP32 node reads DS18B20 surface temperature sensors attached to different roof samples
+            (metal, RCC, bitumen, reflective, green roof) and logs data every 5 minutes.
+          </p>
+          <p>
+            The data can be streamed to a cloud platform like ThingSpeak or Firebase. This dashboard is designed
+            to visualize that data in real-time (or replay historic trends) to support research, viva presentations,
+            and future scaling of the system.
+          </p>
+          <div class="taglist">
+            <span>ESP32</span>
+            <span>DS18B20</span>
+            <span>BME280</span>
+            <span>ThingSpeak</span>
+            <span>IoT Dashboard</span>
+          </div>
+        </div>
+
+        <div>
+          <h3>Author & Mentor</h3>
+          <p class="about-meta"><strong>Student:</strong> Sameer Ahmed</p>
+          <p class="about-meta"><strong>Department:</strong> School of Engineering and Technology (SOET)</p>
+          <p class="about-meta"><strong>University:</strong> KR Mangalam University, Gurugram</p>
+          <p class="about-meta"><strong>Mentor:</strong> Mr. Digvijay Singh</p>
+
+          <div class="login-panel">
+            <label for="adminPass"><strong>Mentor / Admin Login</strong> (local only)</label>
+            <input type="password" id="adminPass" placeholder="Enter admin password" />
+            <button type="button" onclick="handleLogin()">Login</button>
+            <div id="loginStatus" class="login-status">Hint: default password is <code>krmu2025</code> (change in JS).</div>
+            <div id="adminTools" class="admin-only">
+              Admin Mode: You can now safely share live ThingSpeak keys or debug sensor behaviour during viva.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer">
+      IoT Rooftop Material Performance Dashboard • Designed for academic use • By Sameer Ahmed (KR Mangalam University)
+    </p>
+  </div>
+
+  <script>
+    // ------------------ CONFIG: ThingSpeak (or other API) ------------------
+    // When you are ready to use real data, set these:
+    const USE_THINGSPEAK = false; // set true to enable real API fetching
+    const THINGSPEAK_CHANNEL_ID = "YOUR_CHANNEL_ID";
+    const THINGSPEAK_READ_API_KEY = "YOUR_READ_API_KEY";
+    // Expected mapping: field1..field5 = Green, Reflective, RCC, Bitumen, Metal
+
+    // ------------------ Simulated Data (fallback / demo) ------------------
+    const materials = [
+      { name: "Green Roof", key: "green", avgPeak: 31.2, current: 30.2, type: "cool" },
+      { name: "Reflective Coating", key: "reflective", avgPeak: 37.5, current: 36.8, type: "cool" },
+      { name: "RCC Slab", key: "rcc", avgPeak: 47.4, current: 46.3, type: "mid" },
+      { name: "Bitumen", key: "bitumen", avgPeak: 57.8, current: 58.4, type: "hot" },
+      { name: "Metal Sheet", key: "metal", avgPeak: 62.9, current: 63.1, type: "hot" }
+    ];
+
+    const ambient = {
+      temp: 34.5,
+      humidity: 58
+    };
+
+    const labels = Array.from({ length: 12 }, (_, i) => `Day ${i + 1}`);
+    const series = {
+      "Green Roof": labels.map((_, i) => 30 + Math.sin(i / 2) * 1.5),
+      "Reflective Coating": labels.map((_, i) => 36 + Math.cos(i / 2) * 1.8),
+      "RCC Slab": labels.map((_, i) => 47 + Math.sin(i / 3) * 2.2),
+      Bitumen: labels.map((_, i) => 58 + Math.cos(i / 3) * 2.5),
+      "Metal Sheet": labels.map((_, i) => 62 + Math.sin(i / 4) * 3)
+    };
+
+    // ------------------ UI Population ------------------
+    function updateKpis() {
+      const coolest = materials.reduce((a, b) => (a.current < b.current ? a : b));
+      const hottest = materials.reduce((a, b) => (a.current > b.current ? a : b));
+
+      document.getElementById("coolestName").textContent = coolest.name;
+      document.getElementById("coolestTemp").textContent = `${coolest.current.toFixed(1)}°C`;
+      document.getElementById("hottestName").textContent = hottest.name;
+      document.getElementById("hottestTemp").textContent = `${hottest.current.toFixed(1)}°C`;
+
+      document.getElementById("ambientTemp").textContent = `${ambient.temp.toFixed(1)}°C`;
+      document.getElementById("ambientHum").textContent = `${ambient.humidity}%`;
+    }
+
+    function populateMaterialCards() {
+      const grid = document.getElementById("materialGrid");
+      const tbody = document.getElementById("materialTableBody");
+
+      grid.innerHTML = "";
+      tbody.innerHTML = "";
+
+      const ranked = [...materials].sort((a, b) => a.avgPeak - b.avgPeak);
+
+      ranked.forEach((mat, index) => {
+        const card = document.createElement("div");
+        card.className = "material-card";
+
+        const label = document.createElement("div");
+        label.style.display = "flex";
+        label.style.justifyContent = "space-between";
+        label.style.alignItems = "center";
+        label.style.gap = "0.4rem";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "material-name";
+        nameEl.textContent = mat.name;
+
+        const badge = document.createElement("span");
+        badge.className = "material-badge";
+        badge.textContent = `Rank #${index + 1}`;
+
+        label.appendChild(nameEl);
+        label.appendChild(badge);
+
+        const metric = document.createElement("div");
+        metric.className = "material-metric";
+        metric.textContent = "Avg Peak Temperature";
+
+        const temp = document.createElement("div");
+        temp.className = "material-temp " + (mat.type === "cool" ? "cool" : mat.type === "hot" ? "hot" : "");
+        temp.textContent = `${mat.avgPeak.toFixed(1)}°C`;
+
+        card.appendChild(label);
+        card.appendChild(metric);
+        card.appendChild(temp);
+        grid.appendChild(card);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${mat.name}</td>
+          <td>${mat.avgPeak.toFixed(1)}°C</td>
+          <td>#${index + 1}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    let tempChart;
+
+    function initChart() {
+      const ctx = document.getElementById("tempChart").getContext("2d");
+
+      const datasets = Object.keys(series).map((name) => {
+        return {
+          label: name,
+          data: series[name],
+          borderWidth: 2,
+          tension: 0.3
+        };
+      });
+
+      tempChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              labels: {
+                color: "#e5e7eb",
+                font: { size: 10 }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#9ca3af", font: { size: 9 } },
+              grid: { color: "rgba(55, 65, 81, 0.4)" }
+            },
+            y: {
+              ticks: { color: "#9ca3af", font: { size: 9 } },
+              grid: { color: "rgba(31, 41, 55, 0.5)" }
+            }
+          }
+        }
+      });
+    }
+
+    // ------------------ ThingSpeak Integration (optional) ------------------
+    async function fetchFromThingSpeak() {
+      if (!USE_THINGSPEAK) {
+        document.getElementById("liveStatus").textContent = "Mode: Simulated";
+        return;
+      }
+
+      try {
+        const url = `https://api.thingspeak.com/channels/${THINGSPEAK_CHANNEL_ID}/feeds.json?api_key=${THINGSPEAK_READ_API_KEY}&results=10`;
+        const res = await fetch(url);
+        const json = await res.json();
+
+        if (!json.feeds || json.feeds.length === 0) return;
+
+        const latest = json.feeds[json.feeds.length - 1];
+
+        // Example mapping – adjust fields to match your channel:
+        materials[0].current = parseFloat(latest.field1) || materials[0].current; // Green
+        materials[1].current = parseFloat(latest.field2) || materials[1].current; // Reflective
+        materials[2].current = parseFloat(latest.field3) || materials[2].current; // RCC
+        materials[3].current = parseFloat(latest.field4) || materials[3].current; // Bitumen
+        materials[4].current = parseFloat(latest.field5) || materials[4].current; // Metal
+        ambient.temp = parseFloat(latest.field6) || ambient.temp;
+        ambient.humidity = parseFloat(latest.field7) || ambient.humidity;
+
+        document.getElementById("liveStatus").textContent = "Mode: ThingSpeak Live Data";
+        updateKpis();
+        populateMaterialCards();
+
+        // Optional: update chart with last N points per material (requires storing feeds)
+        // For now, chart still shows simulated trend.
+      } catch (err) {
+        console.error("ThingSpeak fetch failed:", err);
+        document.getElementById("liveStatus").textContent = "Mode: Simulated (ThingSpeak error)";
+      }
+    }
+
+    // ------------------ Admin Login ------------------
+    const ADMIN_PASSWORD = "krmu2025"; // change this to your secret password
+
+    function handleLogin() {
+      const input = document.getElementById("adminPass");
+      const status = document.getElementById("loginStatus");
+      const adminPanel = document.getElementById("adminTools");
+
+      if (input.value === ADMIN_PASSWORD) {
+        status.textContent = "Admin logged in. Advanced debugging enabled.";
+        status.classList.add("admin");
+        adminPanel.style.display = "block";
+      } else {
+        status.textContent = "Incorrect password. Try again.";
+        status.classList.remove("admin");
+        adminPanel.style.display = "none";
+      }
+    }
+
+    // ------------------ Init Dashboard ------------------
+    updateKpis();
+    populateMaterialCards();
+    initChart();
+    fetchFromThingSpeak();
+
+    // Poll ThingSpeak every 60 seconds when enabled
+    setInterval(fetchFromThingSpeak, 60000);
+  </script>
+</body>
+</html>
